@@ -1,7 +1,7 @@
 {
   "appId": "com.warmledger.app",
   "appName": "暖账本",
-  "webDir": ".",
+  "webDir": "dist",
   "bundledWebRuntime": false,
   "android": {
     "appDir": "android/app",
