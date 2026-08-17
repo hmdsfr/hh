@@ -3,7 +3,8 @@
   "appName": "暖账本",
   "webDir": ".",
   "bundledWebRuntime": false,
-  "server": {
-    "androidScheme": "https"
+  "android": {
+    "appDir": "android/app",
+    "buildDir": "android/app/build/outputs/apk/debug/"
   }
 }
