@@ -1,0 +1,9 @@
+{
+  "appId": "com.warmledger.app",
+  "appName": "暖账本",
+  "webDir": ".",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  }
+}

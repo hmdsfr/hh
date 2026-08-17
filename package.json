@@ -1,0 +1,19 @@
+{
+  "name": "warm-ledger",
+  "version": "1.0.0",
+  "private": true,
+  "description": "移动端记账 App，基于 HTML5 + TailwindCSS + JavaScript，支持 Capacitor 打包成 Android App",
+  "scripts": {
+    "start": "python -m http.server 8000",
+    "cap:sync": "npx cap sync android",
+    "cap:open": "npx cap open android",
+    "cap:run": "npx cap run android",
+    "android:build": "npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/cli": "^6.1.2",
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/preferences": "^6.1.2"
+  }
+}

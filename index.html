@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#f7f1eb" />
+    <title>暖账本</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              sand: '#f7f1eb',
+              terracotta: '#d77c62',
+              rose: '#f1b3a7',
+              plum: '#d8b6b7',
+              olive: '#a9b08d',
+              cocoa: '#4f453f',
+              mocha: '#8b7168',
+              cream: '#fffdfb'
+            },
+            boxShadow: {
+              soft: '0 18px 40px rgba(89, 63, 53, 0.12)'
+            }
+          }
+        }
+      };
+    </script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">个人消费记录</p>
+          <h1>暖账本</h1>
+        </div>
+        <button id="exportBtn" class="action-btn secondary small" type="button">导出</button>
+      </header>
+
+      <div id="pullIndicator" class="pull-indicator" aria-live="polite">
+        <span>↓</span>
+        <span>下拉刷新</span>
+      </div>
+
+      <main>
+        <section id="dashboardPage" class="page active">
+          <div class="stat-grid">
+            <article class="stat-card accent">
+              <span>本月总支出</span>
+              <strong id="monthTotalValue">¥0.00</strong>
+              <small id="monthTotalHint">累计 0 笔</small>
+            </article>
+            <article class="stat-card">
+              <span>本月均值</span>
+              <strong id="averageSpendValue">¥0.00</strong>
+              <small id="dailySpendHint">每日均支出</small>
+            </article>
+            <article class="stat-card">
+              <span>最多消费平台</span>
+              <strong id="topPlatformValue">—</strong>
+              <small id="topPlatformHint">暂无数据</small>
+            </article>
+          </div>
+
+          <div class="card-panel">
+            <div class="section-head">
+              <h2>平台消费统计</h2>
+            </div>
+            <div id="platformOverview" class="platform-overview"></div>
+          </div>
+
+          <div class="card-panel chart-card">
+            <div class="section-head">
+              <h2>平台占比</h2>
+            </div>
+            <div class="pie-wrap">
+              <div id="platformPieChart" class="platform-pie" aria-label="平台消费占比图"></div>
+              <div id="pieLegend" class="pie-legend"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="recordsPage" class="page">
+          <div class="records-toolbar card-panel">
+            <div class="toolbar-row">
+              <div class="input-wrap compact">
+                <label for="platformFilter">平台</label>
+                <select id="platformFilter"></select>
+              </div>
+              <div class="input-wrap compact">
+                <label for="sortMode">排序</label>
+                <select id="sortMode">
+                  <option value="desc">时间倒序</option>
+                  <option value="asc">时间正序</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div id="billList" class="bill-list"></div>
+        </section>
+
+        <section id="statsPage" class="page">
+          <div class="card-panel">
+            <div class="section-head">
+              <h2>消费分析</h2>
+            </div>
+            <div class="stats-grid">
+              <div>
+                <div class="mini-label">平台占比</div>
+                <div class="pie-wrap large">
+                  <div id="statsPieChart" class="platform-pie" aria-label="消费占比统计图"></div>
+                </div>
+              </div>
+              <div>
+                <div class="mini-label">各平台金额</div>
+                <div id="statsLegend" class="pie-legend stacked"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-panel chart-card">
+            <div class="section-head">
+              <h2>近 6 个月趋势</h2>
+            </div>
+            <div class="trend-box">
+              <svg id="trendChart" viewBox="0 0 320 170" preserveAspectRatio="none" role="img" aria-label="月度支出趋势图"></svg>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <div class="fab-wrap">
+        <button id="addBillBtn" class="fab" type="button" aria-label="新增记账">＋</button>
+      </div>
+
+      <nav class="bottom-nav" aria-label="主导航">
+        <button class="nav-btn active" data-target="dashboardPage" type="button">
+          <span>首页</span>
+        </button>
+        <button class="nav-btn" data-target="recordsPage" type="button">
+          <span>账单</span>
+        </button>
+        <button class="nav-btn" data-target="statsPage" type="button">
+          <span>分析</span>
+        </button>
+      </nav>
+    </div>
+
+    <div id="billModal" class="modal-backdrop hidden" aria-hidden="true">
+      <div class="modal-sheet">
+        <div class="sheet-header">
+          <h3 id="modalTitle">新增账单</h3>
+          <button id="closeModalBtn" class="icon-btn" type="button" aria-label="关闭">✕</button>
+        </div>
+
+        <form id="billForm" class="bill-form">
+          <div class="input-wrap">
+            <label for="platformSelect">消费平台</label>
+            <select id="platformSelect"></select>
+          </div>
+
+          <div id="customPlatformWrap" class="input-wrap hidden">
+            <label for="customPlatformInput">自定义平台</label>
+            <input id="customPlatformInput" type="text" maxlength="20" placeholder="例如：京东到家、食堂" />
+          </div>
+
+          <div class="input-wrap">
+            <label for="amountInput">金额</label>
+            <input id="amountInput" type="number" min="0.01" step="0.01" placeholder="0.00" required />
+          </div>
+
+          <div class="input-wrap">
+            <label for="categorySelect">消费类型</label>
+            <select id="categorySelect"></select>
+          </div>
+
+          <div class="input-wrap">
+            <label for="dateInput">日期时间</label>
+            <input id="dateInput" type="datetime-local" required />
+          </div>
+
+          <div class="input-wrap">
+            <label for="remarkInput">备注</label>
+            <textarea id="remarkInput" rows="3" maxlength="80" placeholder="可填：午餐、交通、购物等"></textarea>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" id="cancelBtn" class="action-btn secondary">取消</button>
+            <button type="submit" id="saveBillBtn" class="action-btn primary">保存账单</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" aria-live="polite"></div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
